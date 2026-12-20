@@ -32,7 +32,7 @@ jobs:
 
       - name: Generate Android project
         run: npx cap add android
-              - name: Bypass launch splash theme
+      - name: Bypass launch splash theme
         run: |
           sed -i 's/@style\/AppTheme.NoActionBarLaunch/@style\/AppTheme.NoActionBar/' android/app/src/main/AndroidManifest.xml
 
