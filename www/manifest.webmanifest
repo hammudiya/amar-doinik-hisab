@@ -1,0 +1,1 @@
+{"name":"আমার দৈনিক হিসাব","short_name":"দৈনিক হিসাব","description":"ব্যক্তিগত দৈনিক আয়-ব্যয়ের হিসাব ও নগদান বই","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#f3f6f4","theme_color":"#123d35","lang":"bn","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
