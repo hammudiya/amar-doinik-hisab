@@ -1,48 +1,58 @@
 name: Build Android APK
+
 on:
   workflow_dispatch:
   push:
     branches: [ main ]
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
       - name: Install dependencies
         run: npm install
+
       - name: Generate Android project
+        run: npx cap add android
+
       - name: Inspect Android startup files
         run: |
           echo "=== MainActivity ==="
           find android/app/src/main -name "MainActivity.java" -o -name "MainActivity.kt"
           MAIN=$(find android/app/src/main -name "MainActivity.java" -o -name "MainActivity.kt" | head -n 1)
-          if [ -n "$MAIN" ]; then cat "$MAIN"; fi
+          if [ -n "$MAIN" ]; then
+            cat "$MAIN"
+          fi
           echo "=== Android Manifest ==="
           cat android/app/src/main/AndroidManifest.xml
           echo "=== Styles ==="
           find android/app/src/main/res -name "styles.xml" -print -exec cat {} \;
-        run: npx cap add android
+
       - name: Copy app into Android project
         run: npx cap sync android
-      - name: Verify HTML test
-        run: |
-          grep -n "HTML TEST OK" android/app/src/main/assets/public/index.html
-          ls -lh android/app/src/main/assets/public/index.html
+
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
