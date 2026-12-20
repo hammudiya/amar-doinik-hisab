@@ -26,6 +26,10 @@ jobs:
         run: npx cap add android
       - name: Copy app into Android project
         run: npx cap sync android
+      - name: Verify HTML test
+        run: |
+          grep -n "HTML TEST OK" android/app/src/main/assets/public/index.html
+          ls -lh android/app/src/main/assets/public/index.html
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
