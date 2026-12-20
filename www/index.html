@@ -20,6 +20,25 @@
 </main><nav class="bottom"><button class="nav active" data-page="home"><span>⌂</span>হোম</button><button class="nav" data-page="ledger"><span>▤</span>হিসাবের খাতা</button><button class="nav" data-page="reports"><span>▥</span>রিপোর্ট</button><button class="nav" data-page="settings"><span>⚙</span>সেটিংস</button></nav></div>
 <div class="modalback" id="entryModal"><div class="modal"><div class="modalhead"><h2 id="modalTitle">নতুন হিসাব যোগ করুন</h2><button class="close" id="closeModal">×</button></div><form id="entryForm"><input type="hidden" id="entryId"><div class="field"><label>হিসাবের ধরন</label><div class="types"><button type="button" class="type selected in" data-kind="in">＋ প্রাপ্তি</button><button type="button" class="type" data-kind="out">－ প্রদান</button></div></div><div class="field"><label for="entryDate">তারিখ</label><input id="entryDate" type="date" required></div><div class="field"><label for="entryDesc">হিসাবের বিবরণ</label><input id="entryDesc" maxlength="180" placeholder="যেমন: বেতন, বাজার, যাতায়াত" required></div><div class="field"><label for="entryAmount">টাকার পরিমাণ (৳)</label><input id="entryAmount" type="number" min="0.01" step="0.01" placeholder="যেমন: ১৫০০" required></div><p class="hint" id="entryHint">প্রাপ্তির টাকা বর্তমান জেরের সঙ্গে যোগ হবে।</p><button class="primary" type="submit" id="saveEntry">হিসাব সংরক্ষণ করুন</button><button class="secondary danger hidden" type="button" id="deleteEntry" style="width:100%;margin-top:9px">এই হিসাব বাতিল করুন</button></form></div></div><div class="toast" id="toast"></div>
 <script>
+  function showAppError(error) {
+  document.body.innerHTML = '';
+  const box = document.createElement('div');
+  box.style.cssText = 'padding:24px;background:white;color:#222;min-height:100vh;font:16px sans-serif';
+  const title = document.createElement('h2');
+  title.textContent = 'অ্যাপে ত্রুটি পাওয়া গেছে';
+  const detail = document.createElement('pre');
+  detail.style.whiteSpace = 'pre-wrap';
+  detail.textContent = String(error);
+  box.append(title, detail);
+  document.body.append(box);
+}
+window.onerror = function(message, source, line, col, error) {
+  showAppError(error ? error.stack : message + ' | Line: ' + line);
+  return true;
+};
+window.addEventListener('unhandledrejection', function(event) {
+  showAppError(event.reason);
+});
 const KEY='myDailyLedger_v1';let data={opening:0,transactions:[]};let currentKind='in';let activePage='home';
 const $=id=>document.getElementById(id);const money=n=>'৳ '+Number(n||0).toLocaleString('bn-BD',{minimumFractionDigits:2,maximumFractionDigits:2});const today=()=>{let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};const fmtDate=s=>{if(!s)return '';let [y,m,d]=s.split('-');return `${d}/${m}/${y}`};
 function load(){try{let v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.transactions))data=v}catch(e){};render()};function save(){localStorage.setItem(KEY,JSON.stringify(data));render()};function ordered(){return [...data.transactions].sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt-b.createdAt)}function computed(){let bal=Number(data.opening)||0,rows=ordered(),ins=0,outs=0;return rows.map((t,i)=>{ins+=t.kind==='in'?Number(t.amount):0;outs+=t.kind==='out'?Number(t.amount):0;bal+=t.kind==='in'?Number(t.amount):-Number(t.amount);return {...t,no:i+1,balance:bal}}).map(x=>x).reduce((acc,x)=>{acc.rows.push(x);return acc},{rows:[],ins,outs,balance:bal})}
