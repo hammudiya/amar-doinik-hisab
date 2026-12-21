@@ -32,6 +32,35 @@ jobs:
 
       - name: Generate Android project
         run: npx cap add android
+
+      - name: Test Native Android Screen
+        run: |
+          cat > android/app/src/main/java/com/sabbirahmad/dainikhisab/MainActivity.java <<'EOF'
+          package com.sabbirahmad.dainikhisab;
+
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.graphics.Color;
+          import android.view.Gravity;
+          import android.widget.TextView;
+
+          public class MainActivity extends Activity {
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  TextView text = new TextView(this);
+                  text.setText("ANDROID NATIVE OK");
+                  text.setTextSize(28);
+                  text.setTextColor(Color.BLACK);
+                  text.setBackgroundColor(Color.WHITE);
+                  text.setGravity(Gravity.CENTER);
+
+                  setContentView(text);
+              }
+          }
+          EOF
+
       - name: Bypass launch splash theme
         run: |
           sed -i 's/@style\/AppTheme.NoActionBarLaunch/@style\/AppTheme.NoActionBar/' android/app/src/main/AndroidManifest.xml
@@ -39,15 +68,9 @@ jobs:
       - name: Inspect Android startup files
         run: |
           echo "=== MainActivity ==="
-          find android/app/src/main -name "MainActivity.java" -o -name "MainActivity.kt"
-          MAIN=$(find android/app/src/main -name "MainActivity.java" -o -name "MainActivity.kt" | head -n 1)
-          if [ -n "$MAIN" ]; then
-            cat "$MAIN"
-          fi
+          cat android/app/src/main/java/com/sabbirahmad/dainikhisab/MainActivity.java
           echo "=== Android Manifest ==="
           cat android/app/src/main/AndroidManifest.xml
-          echo "=== Styles ==="
-          find android/app/src/main/res -name "styles.xml" -print -exec cat {} \;
 
       - name: Copy app into Android project
         run: npx cap sync android
